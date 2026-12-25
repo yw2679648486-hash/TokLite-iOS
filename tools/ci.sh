@@ -21,3 +21,5 @@ echo "run $W"
 while [ "$(gh run view "$W" --json status -q .status)" != completed ]; do sleep 15; done
 gh run view "$W" --json jobs -q '.jobs[]|"\(.name) \(.conclusion)"'
 gh run view "$W" --log 2>/dev/null | grep -E 'error|warning: |Test Case.*(passed|failed)|iOS-[0-9]+-[0-9]+ iPhone|Xcode [0-9]' | sed -E 's/^([^\t]*)\t[^\t]*\t[0-9TZ:.-]+ /\1 /' | grep -v __swiftmacro_ | sort -u | head -80
+[ "${UI:-true}" = true ] && { rm -rf "build/$TAG"; gh run download "$W" -D "build/$TAG"; find "build/$TAG" -type f | sort; }
+exit 0

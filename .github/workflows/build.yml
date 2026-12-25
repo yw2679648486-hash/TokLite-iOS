@@ -37,8 +37,16 @@ jobs:
         with: { name: ipa, path: "*.ipa" }
   ui:
     if: inputs.ui
+    needs: ipa
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a, t: "-only-testing:UITests/FlowTests/test1Portrait -only-testing:UITests/FlowTests/test5Login" }
+          - { n: b, t: "-only-testing:UITests/FlowTests/test2Menus -only-testing:UITests/FlowTests/test6AutoNext" }
+          - { n: c, t: "-only-testing:UITests/FlowTests/test3Pages -only-testing:UITests/FlowTests/test4Landscape" }
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - *setup
@@ -47,14 +55,16 @@ jobs:
           set -o pipefail
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x) for k,v in d.items() if 'iOS-26' in k for x in v if 'iPhone' in x['name']];k=max(c,key=lambda t:[int(n) for n in t[0].split('iOS-')[1].split('-')])[0];l=[x for q,x in c if q==k];p=[x for x in l if 'Plus' in x['name'] or 'Max' in x['name']] or l;print(k,p[0]['name'],file=sys.stderr);print(p[0]['udid'])")
           xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null
-          xcodebuild test -project TokLite.xcodeproj -scheme TokLite -destination "id=$U" -derivedDataPath dd -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO > test.log 2>&1; R=$?
+          mkdir -p /tmp/shots
+          # 每隔一阵看一眼 App 在忙什么
+          ( while sleep 25; do pgrep -x TokLite >/dev/null && { echo "== $(date +%T)"; ps -Ao %cpu,comm -r | head -6; sample TokLite 2 2>/dev/null | sed -n '/Call graph/,/Total number/p' | head -45; }; done >> /tmp/shots/sample.txt 2>&1 ) &
+          xcodebuild test ${{ matrix.t }} -project TokLite.xcodeproj -scheme TokLite -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO > test.log 2>&1; R=$?
           grep -E 'error:|Test Case|TEST ' test.log | sort -u | head -80; exit $R
       - name: 导出截图
         if: always()
         run: |
-          xcrun xcresulttool export attachments --path r.xcresult --output-path shots || true
-          mkdir -p shots; cp /tmp/toklite.log test.log shots/ || true
+          mkdir -p shots; cp -R /tmp/shots/. shots/; cp /tmp/toklite.log test.log shots/ || true
           cp ~/Library/Logs/DiagnosticReports/TokLite* shots/ 2>/dev/null || true
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: shots, path: shots }
+        with: { name: "shots-${{ matrix.n }}", path: shots }

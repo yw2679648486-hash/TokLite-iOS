@@ -9,13 +9,13 @@ final class FlowTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
         app.launchEnvironment["TOKLITE_LOG"] = "/tmp/toklite.log"
-        app.launchArguments += ["-comments_open", "NO"]
+        app.launchArguments += ["-comments_open", "<false/>", "-max_res", "<integer>540</integer>"]
         app.launch()
     }
     private func shot(_ name: String) {
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        a.name = name; a.lifetime = .keepAlways
-        add(a)
+        let dir = "/tmp/shots"
+        try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try? XCUIScreen.main.screenshot().image.jpegData(compressionQuality: 0.7)?.write(to: URL(fileURLWithPath: "\(dir)/\(name).jpg"))
     }
     private func el(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
     /// 前后几页都有同名按钮，挑能点到的那个

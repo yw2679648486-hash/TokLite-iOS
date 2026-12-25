@@ -98,6 +98,7 @@ final class Slot {
     }
     private func ended() {
         guard wants else { return }
+        Log.note("play \(aweme.id) ended")
         // 图文的音乐一直循环，翻完图才算放完
         if aweme.isGallery { replay() } else { onEnded?() }
     }
@@ -147,7 +148,7 @@ final class Slot {
         rate = v; player.defaultRate = v
         if wants { player.rate = v }
     }
-    func shown() { if !firstFrame { firstFrame = true } }
+    func shown() { if !firstFrame { firstFrame = true; Log.note("play \(aweme.id) first frame") } }
 
     func retry() { let at = position; pick(); load(at) }
     /// 换清晰度：接着原来的位置放

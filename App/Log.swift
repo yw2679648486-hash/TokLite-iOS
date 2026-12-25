@@ -19,5 +19,21 @@ enum Log {
         }
         #endif
     }
+    #if DEBUG
+    /// 自动测试时盯着主线程，卡住半秒以上就记一笔
+    static func watchMain() {
+        guard ProcessInfo.processInfo.environment["TOKLITE_LOG"] != nil else { return }
+        Thread.detachNewThread {
+            while true {
+                let t = Date(), gate = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { gate.signal() }
+                gate.wait()
+                let d = Date().timeIntervalSince(t)
+                if d > 0.5 { note("main stalled \(Int(d * 1000))ms") }
+                Thread.sleep(forTimeInterval: 0.25)
+            }
+        }
+    }
+    #endif
     static var text: String { lock.lock(); defer { lock.unlock() }; return lines.joined(separator: "\n") }
 }
