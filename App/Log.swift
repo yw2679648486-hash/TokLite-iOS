@@ -4,7 +4,7 @@ import Foundation
 enum Log {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var lines: [String] = []
-    nonisolated(unsafe) private static let time: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss.SSS"; return f }()
+    private static let time: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss.SSS"; return f }()
 
     static func note(_ s: String) {
         lock.lock(); defer { lock.unlock() }

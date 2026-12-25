@@ -112,7 +112,7 @@ private struct CommentRow: View {
                     if c.uid != nil && c.uid == a.author.uid { Text("作者").font(.system(size: 10)).padding(.horizontal, 4).padding(.vertical, 1).background(Color.accent, in: RoundedRectangle(cornerRadius: 3)) }
                 }
                 if !c.text.isEmpty || c.replyToName != nil {
-                    (reply + Text(only ? tr ?? "" : c.text)).font(.app(14.5, extra: size)).lineSpacing(3)
+                    Text("\(reply)\(only ? tr ?? "" : c.text)").font(.app(14.5, extra: size)).lineSpacing(3)
                     if let tr, !only { Text(tr).font(.app(14.5, extra: size)).foregroundStyle(Color.translated).lineSpacing(3).accessibilityIdentifier("translated") }
                 }
                 ForEach(Array(c.images.enumerated()), id: \.offset) { _, i in
@@ -141,7 +141,7 @@ private struct CommentRow: View {
         }
     }
 
-    private var reply: Text { c.replyToName.map { Text("回复 ") + Text($0).foregroundStyle(Color.dim) + Text("：") } ?? Text("") }
+    private var reply: Text { c.replyToName.map { Text("回复 \(Text($0).foregroundStyle(Color.dim))：") } ?? Text("") }
     private var target: ReplyTarget { ReplyTarget(thread: floor, target: nested ? c.id : nil, name: c.name) }
     private func copy(_ s: String) { UIPasteboard.general.string = s; app.nav.toast("已复制") }
     /// 进评论者主页：先用评论里有的资料，作品回来再补全
