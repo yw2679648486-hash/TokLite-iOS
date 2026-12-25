@@ -1,0 +1,48 @@
+name: TokLite
+options:
+  bundleIdPrefix: me.rrmm
+  deploymentTarget: { iOS: "26.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    MARKETING_VERSION: ${APP_VERSION}
+    CURRENT_PROJECT_VERSION: ${APP_BUILD}
+targets:
+  TokLite:
+    type: application
+    platform: iOS
+    sources: [App, Core, Assets]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.toklite.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: TokLite
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CADisableMinimumFrameDurationOnPhone: true
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryAddUsageDescription: 从网页版 TikTok 保存图片
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: TokLite }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: me.rrmm.toklite.uitests
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  TokLite:
+    build: { targets: { TokLite: all, UITests: [test] } }
+    test: { targets: [UITests] }

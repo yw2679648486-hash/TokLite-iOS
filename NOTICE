@@ -1,0 +1,9 @@
+TokLite for iOS
+Copyright (C) TokLite contributors
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+App/Enhance/*.swift   frame interpolation / upscaling, from DouDuo (GPL-3.0), https://github.com/81199000/DouDuo and its fork, modified.
+App/TtApi.swift       request formats follow OpenTikTok (MIT), https://github.com/raedkit/opentiktok, and the public web client.
+UI and data flow      ported from TokLite for Android (GPL-3.0, itself based on DouDuo).
+
+Not affiliated with TikTok.

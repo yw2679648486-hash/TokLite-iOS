@@ -1,0 +1,6 @@
+build/
+*.xcodeproj
+Info.plist
+安装包/
+shots/
+*.ipa

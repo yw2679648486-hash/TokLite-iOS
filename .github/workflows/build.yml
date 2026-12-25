@@ -1,0 +1,60 @@
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      runner: { description: 机器, default: macos-26 }
+      tag: { description: 标记, default: "" }
+      ui: { description: 跑模拟器测试, type: boolean, default: true }
+run-name: "build ${{ inputs.runner }} ${{ inputs.tag }}"
+permissions: { contents: read }
+env: { HOMEBREW_NO_AUTO_UPDATE: "1", HOMEBREW_NO_INSTALL_CLEANUP: "1" }
+jobs:
+  ipa:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - &setup
+        name: 准备
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          brew install xcodegen
+          export APP_VERSION=$(cat VERSION) APP_BUILD=$GITHUB_RUN_NUMBER
+          echo "APP_VERSION=$APP_VERSION" >> $GITHUB_ENV
+          xcodegen generate
+      - name: 编译
+        run: |
+          set -o pipefail
+          xcodebuild -project TokLite.xcodeproj -scheme TokLite -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath dd CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { grep -E 'error:|BUILD' build.log | sort -u; tail -5 build.log; exit 1; }
+          grep -E 'warning: |BUILD' build.log | sort -u | head -40
+      - name: 封包
+        run: |
+          mkdir Payload && cp -R dd/Build/Products/Release-iphoneos/TokLite.app Payload/
+          plutil -p Payload/TokLite.app/Info.plist; vtool -show-build Payload/TokLite.app/TokLite
+          zip -qry "TokLite-iOS-$APP_VERSION.ipa" Payload; ls -la *.ipa
+      - uses: actions/upload-artifact@v5
+        with: { name: ipa, path: "*.ipa" }
+  ui:
+    if: inputs.ui
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - *setup
+      - name: 模拟器流程
+        run: |
+          set -o pipefail
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x) for k,v in d.items() if 'iOS-26' in k for x in v if 'iPhone' in x['name']];k=max(c,key=lambda t:[int(n) for n in t[0].split('iOS-')[1].split('-')])[0];l=[x for q,x in c if q==k];p=[x for x in l if 'Plus' in x['name'] or 'Max' in x['name']] or l;print(k,p[0]['name'],file=sys.stderr);print(p[0]['udid'])")
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b >/dev/null
+          xcodebuild test -project TokLite.xcodeproj -scheme TokLite -destination "id=$U" -derivedDataPath dd -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO > test.log 2>&1; R=$?
+          grep -E 'error:|Test Case|TEST ' test.log | sort -u | head -80; exit $R
+      - name: 导出截图
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path r.xcresult --output-path shots || true
+          mkdir -p shots; cp /tmp/toklite.log test.log shots/ || true
+          cp ~/Library/Logs/DiagnosticReports/TokLite* shots/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: shots, path: shots }
