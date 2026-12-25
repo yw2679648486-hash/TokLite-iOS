@@ -49,7 +49,9 @@ final class VideoFeed {
 @MainActor @Observable
 final class ReplyThread {
     var items: [Comment] = []
-    var hasMore = true, loading = false, expanded = false
+    var hasMore = true
+    var loading = false
+    var expanded = false
     @ObservationIgnored var cursor = "0"
 }
 
@@ -62,7 +64,8 @@ final class CommentThread {
     let awemeId: String
     var items: [Comment] = []
     var total: Int
-    var hasMore = true, loading = false
+    var hasMore = true
+    var loading = false
     /// 第一页回来过没有
     var loaded = false
     var error: ApiError?
@@ -131,7 +134,9 @@ final class CommentStore {
 /// 点赞、收藏、关注的本机状态：先变界面，TikTok 没认再退回去。各页面共用，同一条作品处处一致。
 @MainActor @Observable
 final class Social {
-    private var likes: [String: Bool] = [:], collects: [String: Bool] = [:], follows: [String: Bool] = [:]
+    private var likes: [String: Bool] = [:]
+    private var collects: [String: Bool] = [:]
+    private var follows: [String: Bool] = [:]
 
     func isLiked(_ a: Aweme) -> Bool { likes[a.id] ?? a.digged }
     func likeCount(_ a: Aweme) -> Int { a.digg + (isLiked(a) ? 1 : 0) - (a.digged ? 1 : 0) }

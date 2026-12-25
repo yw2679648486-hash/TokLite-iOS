@@ -22,7 +22,10 @@ final class Slot {
     let aweme: Aweme
     let player = AVPlayer()
     let tap = FrameTap()
-    private(set) var firstFrame = false, playing = false, buffering = true, failed = false
+    private(set) var firstFrame = false
+    private(set) var playing = false
+    private(set) var buffering = true
+    private(set) var failed = false
     /// 跳过几次进度：暂停时拖动，时间也要跟着变
     private(set) var jumps = 0
     private(set) var aspect: CGFloat

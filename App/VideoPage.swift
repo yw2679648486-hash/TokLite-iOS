@@ -151,7 +151,8 @@ private struct LateSpinner: View {
 }
 
 private struct HeartMark: View {
-    @State private var big = false, gone = false
+    @State private var big = false
+    @State private var gone = false
     var body: some View {
         Image(systemName: "heart.fill").font(.system(size: 84)).foregroundStyle(Color.accent).scaleEffect(big ? 1 : 0.3).opacity(gone ? 0 : 1).offset(y: gone ? -50 : 0)
             .onAppear {
@@ -231,7 +232,8 @@ func share(_ text: String) {
 /// 放到哪了。单独放着，只有进度条和时间跟着它变，整排按钮不用陪着重画
 @MainActor @Observable
 private final class Clock {
-    var position = 0.0, duration = 0.0
+    var position = 0.0
+    var duration = 0.0
     var dragging: Double?
     var shown: Double { dragging.map { $0 * duration } ?? position }
 }
